@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Analytics Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <h2>Time-Series Visualization</h2>
+  <form id="form">
+    <label>Field:</label>
+    <select id="field">
+      <option value="field1">Field1</option>
+      <option value="field2">Field2</option>
+      <option value="field3">Field3</option>
+    </select>
+    <label>Start Date:</label>
+    <input type="date" id="start_date">
+    <label>End Date:</label>
+    <input type="date" id="end_date">
+    <button type="submit">Fetch Data</button>
+  </form>
+
+  <canvas id="chart"></canvas>
+
+  <script>
+    const form = document.getElementById('form');
+    const ctx = document.getElementById('chart').getContext('2d');
+    let chart;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const field = document.getElementById('field').value;
+      const start_date = document.getElementById('start_date').value;
+      const end_date = document.getElementById('end_date').value;
+
+      const res = await fetch(`http://localhost:5000/api/measurements?field=${field}&start_date=${start_date}&end_date=${end_date}`);
+      const data = await res.json();
+
+      const labels = data.map(d => new Date(d.timestamp).toLocaleDateString());
+      const values = data.map(d => d[field]);
+
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{ label: field, data: values, borderColor: 'blue', fill: false }]
+        }
+      });
+    });
+  </script>
+</body>
+</html>
