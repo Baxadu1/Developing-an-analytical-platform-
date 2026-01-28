@@ -21,7 +21,7 @@ exports.getMeasurements = async (req, res) => {
   }
 };
 
-// Метрики
+
 exports.getMetrics = async (req, res) => {
   try {
     const { field } = req.query;
